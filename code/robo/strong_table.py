@@ -128,8 +128,9 @@ ROWS = [("BC", "MLP (main studies)"), ("GMM/alone", "GMM"), ("GMM/Support", "\\q
 
 
 def main():
-    op = pd.concat([per_operator(load()), references()])
-    score(op)
+    d, ref = load(), references()
+    score(pd.concat([per_operator(d[d.seed <= 2]), ref]))   # predictions were registered for seeds 0-2
+    op = pd.concat([per_operator(d), ref])                   # the table uses every seed (Can and Square: 0-4)
     mean = op.groupby(["task", "pol"]).mean()
     lines = [BS + "begin{tabular}{lccccccccc}", BS + "toprule",
              "& " + " & ".join(BS + "multicolumn{3}{c}{" + t + "}" for t in ("Lift", "Can", "Square")) + " " + BS + BS,
