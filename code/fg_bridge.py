@@ -1,4 +1,4 @@
-"""Closed-loop bridge to FlightGear 2020.3.19 with the ASA F-16CJ Block 52
+"""Closed-loop bridge to FlightGear 2020.3.19 with an F-16CJ Block 52
 (the exact simulator and aircraft the pilots flew; see the AsaFG README).
 
 FlightGear runs its own JSBSim FDM, FBW and Nasal systems; Python talks to it

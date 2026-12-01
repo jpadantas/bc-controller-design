@@ -1,5 +1,5 @@
 """Closed-loop evaluation of wingman policies in FlightGear 2020.3.19 with the
-ASA F-16CJ Block 52 (the pilots' own simulator and aircraft).
+F-16CJ Block 52 aircraft package (the pilots' own simulator and aircraft).
 
 One rollout = launch FlightGear in the air at a pilot's first (cleaned) state,
 optionally displaced by (lateral, longitudinal) feet in the leader's frame,
