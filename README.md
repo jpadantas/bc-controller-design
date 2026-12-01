@@ -5,6 +5,14 @@ with an engineered controller: switches, monitors and safety filters, action mix
 residual blends, compared under one protocol in three controlled domains, on the robomimic multi-human Lift,
 Can and Square tasks, and on a formation-flight case study with fighter pilots.
 
+![The settings of the benchmark](docs/environments.png)
+
+![Lift from a perturbed start](docs/lift_recovery.gif)
+
+*Robomimic Lift from a perturbed start. Left, a cloned diffusion policy alone wanders off. Right, the same policy
+inside the support switch: the controller acts while the state is outside the demonstrations' support (orange) and
+hands back to the cloned policy (blue), which lifts the cube.*
+
 ## Scoring a new method (bcbench)
 
 `code/controlled/bcbench.py` scores any new combination of a cloned policy and an engineered controller on the
