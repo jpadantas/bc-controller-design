@@ -13,4 +13,10 @@ Predictions (means over the six operators, compared with the 60k-step BC-RNN on 
  L3. The support switch around it still recovers from at least 30 points fewer off-nominal starts than the labeler
      alone on both tasks.
 
-Outcome: (to be filled in after the run)
+Outcome (2026-12-01; seed 0, means over six operators, 60k -> 300k steps, %):
+ L1 fails. Square nominal success 30.8 -> 29.2 (Can 90.0 -> 83.3). Longer training lowers success on both tasks.
+ L2 holds. Recovery alone: Can 2.5 -> 8.3, Square 0 -> 0.
+ L3 holds. Support-switch recovery: Can 15.8 -> 24.2, Square 26.7 -> 26.7 (labeler alone 92 and 87).
+Reading: training length does not explain the gap to robomimic's reported numbers. With the final network and a
+held-out operator, longer training overfits, consistent with robomimic's own choice of the best of many evaluated
+checkpoints.
