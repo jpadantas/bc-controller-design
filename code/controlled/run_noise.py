@@ -9,6 +9,7 @@ plant changes, while the look-ahead switch and backup filter keep predicting wit
 Probes, nominal starts and metrics as in run.py; the demonstrator reference is rolled out on the same plant.
 
     python run_noise.py --workers 4      # -> outputs/v3/noise_<condition>/...
+    python run_noise.py --dev --workers 16   # extension: eight settings, 15 seeds (prediction_noise15_2026-12-02.md)
 """
 import argparse
 import os
@@ -73,11 +74,17 @@ def job(args):
     return R.run_seed((dname, seed, eps))
 
 
+DEV = [("quad3d", 3), ("quad3d", 5), ("quad3d", 10), ("quad3d", 30), ("reacher", 3), ("reacher", 10),
+       ("reacher", 30), ("pendulum", 30)]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--dev", action="store_true", help="the eight development settings, seeds 0-14 (extension)")
     a = ap.parse_args()
-    jobs = [(c, d, e, s) for c in ("noise", "mismatch") for d, e in SETTINGS for s in SEEDS]
+    settings, seeds = (DEV, range(15)) if a.dev else (SETTINGS, SEEDS)
+    jobs = [(c, d, e, s) for c in ("noise", "mismatch") for d, e in settings for s in seeds]
     with ProcessPoolExecutor(a.workers) as ex:
         for p in ex.map(job, jobs):
             print(p, flush=True)
