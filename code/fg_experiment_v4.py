@@ -7,7 +7,10 @@ Changes from fg_experiment_v3.py:
   * a support switch (no model needed): BC unless the input is farther from every training frame than
     the training frames' own leave-one-pilot-out nearest-neighbor distances (95th percentile), or the slot
     error exceeds 10,000 ft;
-  * the residual blend and DAgger-L are trained here with the same recipe.
+  * the residual blend and DAgger-L are trained here with the same recipe;
+  * Support-H (added 2026-12-02): the support switch with hysteresis. It hands over as the support switch
+    does, and returns control to BC only after the input has been within the 90th-percentile distance and
+    within 8,000 ft of the slot for HOLD consecutive steps (2 s). Same BC network as Support.
 
     python fg_experiment_v4.py --workers 6
 """
@@ -28,7 +31,8 @@ SEEDS = [int(s) for s in os.environ.get("FG_SEEDS", "0,1,2").split(",")]
 PILOTS = [1, 2, 3, 4, 5]
 INPUTS = X3.INPUTS
 OUTPUTS = X3.OUTPUTS
-LEARNED = ["BC", "Switch", "SoftGate", "Simplex", "Support", "Blend", "Residual-box", "DAgger-L"]
+LEARNED = ["BC", "Switch", "SoftGate", "Simplex", "Support", "Blend", "Residual-box", "DAgger-L", "Support-H"]
+HOLD = 20   # steps at 10 Hz
 COLLECT = [(10607.0, 10607.0), (-10607.0, 10607.0), (10607.0, -10607.0), (-10607.0, -10607.0)]
 COLS9 = ["xb", "yb", "dz", "roll", "pitch", "hdg_rel", "kias", "vs", "nz"]
 
@@ -91,6 +95,7 @@ def policies(df, k, seed, with_dagger=None):
     mu, sd = X.mean(0), X.std(0) + 1e-9
     tree = cKDTree((X - mu) / sd)
     thr = support_threshold((X - mu) / sd, tr.pilot_id.values)
+    thr_in = support_threshold((X - mu) / sd, tr.pilot_id.values, q=90.0)
 
     def dist(Z):
         return np.linalg.norm(np.atleast_2d(Z)[:, :3] - B.SLOT, axis=1)
@@ -109,6 +114,22 @@ def policies(df, k, seed, with_dagger=None):
         out[far] = lab(Z[far])
         return out
 
+    def support_h():
+        st = dict(lab=False, ok=0)   # fresh state for every rollout; one observation per call
+
+        def act(x):
+            Z = np.atleast_2d(x)
+            e, d = dist(Z)[0], tree.query((Z - mu) / sd)[0][0]
+            if not st["lab"]:
+                if e > 10000.0 or d > thr:
+                    st["lab"], st["ok"] = True, 0
+            else:
+                st["ok"] = st["ok"] + 1 if (e < 8000.0 and d < thr_in) else 0
+                if st["ok"] >= HOLD:
+                    st["lab"] = False
+            return lab(Z) if st["lab"] else bc(Z)
+        return act
+
     def softgate(x):
         Z = np.atleast_2d(x)
         w = np.clip((dist(Z) - 8000.0) / 4000.0, 0.0, 1.0)[:, None]
@@ -120,7 +141,7 @@ def policies(df, k, seed, with_dagger=None):
 
     makers = {"BC": lambda: bc, "Blend": lambda: blend, "Switch": lambda: switch, "SoftGate": lambda: softgate,
               "Simplex": lambda: X3.Simplex(bc, lab, B.SLOT), "Support": lambda: support,
-              "Residual-box": lambda: resid}
+              "Residual-box": lambda: resid, "Support-H": support_h}
     if with_dagger is not None:
         makers["DAgger-L"] = with_dagger(X, Y, Sb, lab, blend)
     return makers, lab, tr, df[df.pilot_id == k].reset_index(drop=True)
@@ -172,7 +193,9 @@ def run_group(k, seed, methods):
             rows.append(dict(held_out=k, seed=seed, method=m, mse4=float(np.mean((P - Yv) ** 2))))
         P = lab(Xv)
         rows.append(dict(held_out=k, seed=seed, method="Labeler", mse4=float(np.mean((P - Yv) ** 2))))
-        pd.DataFrame(rows).to_csv(os.path.join(od, f"fidelity_p{k}_s{seed}.csv"), index=False)
+        fp = os.path.join(od, f"fidelity_p{k}_s{seed}.csv")
+        if not os.path.exists(fp):
+            pd.DataFrame(rows).to_csv(fp, index=False)
         jobs = [(m, makers[m]) for m in methods]
     for off in OFFSETS:
         for m, mk in jobs:

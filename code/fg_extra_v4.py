@@ -15,7 +15,7 @@ import numpy as np
 import fg_experiment_v4 as X4
 from fg_extra_v3 import STARTS
 
-METHODS = ["BC", "Switch", "Simplex", "Support", "Blend", "Residual-box"]
+METHODS = os.environ.get("FG_METHODS", "BC,Switch,Simplex,Support,Blend,Residual-box,Support-H").split(",")
 
 
 def run_group(k, seed):
