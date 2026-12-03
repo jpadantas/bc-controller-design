@@ -31,6 +31,7 @@ FIGD = os.path.join(ROOT, "paper", "figures")
 HORIZON = 120.0
 G_FT = 32.174
 METHODS = [("BC", "BC"), ("Switch", "Switch"), ("SoftGate", "Soft gate"), ("Simplex", "Simplex"), ("Support", "Support switch"),
+           ("Support-H", "Support sw., hysteresis"),
            ("BlendPos", "Blend, box-partial"), ("Blend", "Blend, box"), ("DAgger-L", "Blend, DAgger-L"),
            ("Residual-box", "Residual blend"), ("Labeler", "Labeler alone")]
 BS = "\\"

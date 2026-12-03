@@ -48,3 +48,7 @@ Not predicted: the labeler alone succeeds from 99% of nominal resets and recover
 and is about as close to the operators as the ensemble switch (18.4 vs 18.8 cm over all rollouts). By the paper's own
 criterion (use the controller alone if the chosen policy is not clearly closer to held-out demonstrations), the
 labeler alone is the choice on Square.
+
+Addendum (2026-12-03): seeds 3 and 4 were run afterwards at a reviewer's request (square_study.py --seeds 0,1,2,3,4).
+The outcome above stays as scored on the registered seeds. With all five seeds every mean moves by at most two points
+or 1.4 cm, and S2 holds for every operator (largest gain 9 points).

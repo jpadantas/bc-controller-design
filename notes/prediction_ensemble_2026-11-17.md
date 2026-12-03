@@ -31,3 +31,7 @@ operator; outputs/robo/ens/ens_results.csv, paper/tables/ens.tex):
      switch for three.
  E3. Held: on Lift the ensemble switch is closer than the labeler for six of six operators (9.7 vs. 11.6 cm).
 BC fraction: Lift ensemble 30%, support 92%; Can ensemble 53%, support 96%.
+
+Addendum (2026-12-03): seeds 3 and 4 were run afterwards at a reviewer's request (ens_study.py --seeds 0,1,2,3,4).
+The outcome above stays as scored on the registered seeds. With all five seeds every mean moves by at most three points
+or 0.7 cm (Can: ensemble switch 95% success, 87% recovery, 27.9 cm).

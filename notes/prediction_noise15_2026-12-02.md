@@ -15,4 +15,9 @@ earlier settings, and seeds 0-14 in quadrotor 5, quadrotor 30 and Reacher 30. Me
  N3. Under noise, the backup filter retains fewer than 50% of inner nominal starts in at least one setting.
  N4. Under mismatch, the labeler alone recovers from at least 90% of probes in every setting.
 
-Outcome: (to be filled in after the run)
+Outcome (2026-12-02, code/v3/noise_table.py, new units only): all four held.
+ N1 held. Support switch, worst setting: noise recovery 96%, retention 99%; mismatch recovery 96%, retention 96%.
+ N2 held. Mismatch, worst setting: look-ahead switch 10% recovery, backup filter 7% (both in the pendulum).
+ N3 held. Noise, backup filter retention 26% in the worst setting (Reacher, 3 episodes).
+ N4 held. Mismatch, labeler alone recovers from at least 96% in every setting.
+The paper's table now pools all 15 seeds in all eight settings.

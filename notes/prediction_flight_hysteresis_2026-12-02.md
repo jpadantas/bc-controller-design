@@ -26,4 +26,10 @@ Predictions, compared with the support switch row (tab:flight):
      to the held-out pilot stays above the labeler alone's 6.0 kft, so the conclusion that no combination is
      clearly closer to the pilots than the labeler does not change.
 
-Outcome: (to be filled in after the run)
+Outcome (2026-12-03, fg_flight_table.py with FLIGHT_EXP=experiment_v4; 250 rollouts and 30 probes, all flown):
+ H1 held. 0 of 15 upset probes crashed (support switch 3/15), 0 of 15 from 6,000 ft.
+ H2 failed. Aileron-rate distance 38 (support switch 33), so the rough aileron is not mainly from switching back and forth.
+ H3 failed in part. No crash in 250 rollouts (held), but 56% of the time within 5 kft of the slot, 8 points above the
+    support switch's 48% (outside the 5-point band, in the good direction). Slot error at 120 s 3.2 vs 4.5 kft.
+ H4 held. BC acts 76% of the time from the pilots' starts (support switch 86%, same counting method, which
+    reproduces the paper's 86%), track 6.5 kft against 6.0 for the labeler alone.
