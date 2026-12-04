@@ -92,10 +92,14 @@ def data(task, held):
     Ach = np.concatenate([x["actions"][i].reshape(len(i), -1) for x, i in zip(demos, idx)]).astype(np.float32)
     global EP
     EP = np.concatenate([np.full(len(x["obs"]), i) for i, x in enumerate(demos)])  # episode of each frame (RNN)
+    global IDX   # global frame index of every chunk element (used by strong_combo.py)
+    off = np.r_[0, np.cumsum([len(x["actions"]) for x in demos])[:-1]]
+    IDX = np.concatenate([i + o for i, o in zip(idx, off)])
     return d, kw, O, A, Ach, opid
 
 
 EP = None
+IDX = None
 RH, RNN_HIDDEN = 10, 400   # BC-RNN (robomimic BC-RNN-GMM): 2-layer LSTM over 10-step windows, GMM head
 
 
