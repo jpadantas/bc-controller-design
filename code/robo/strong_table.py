@@ -117,7 +117,7 @@ def score(op):
     print(f"R4 {n}/6", "holds" if n >= 5 else "fails")
 
 
-ROWS = [("BC", "MLP (main studies)"), ("GMM/alone", "GMM"), ("GMM/Support", "\\quad + support switch"),
+ROWS = [("BC", "MLP (ensemble and Square runs)"), ("GMM/alone", "GMM"), ("GMM/Support", "\\quad + support switch"),
         ("GMM/Uncertainty", "\\quad + uncertainty switch"), ("Diffusion/alone", "Diffusion"),
         ("Diffusion/Support", "\\quad + support switch"), ("Diffusion/Uncertainty", "\\quad + uncertainty switch"),
         ("DiffusionR/alone", "Diffusion, revised"), ("DiffusionR/Support", "\\quad + support switch"),
