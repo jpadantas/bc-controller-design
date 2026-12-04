@@ -19,4 +19,12 @@ filter's in tab:noise and tab:main):
  M4. Nominal plant: it is farther from the demonstrator (mean distance from the common starts) than the backup filter in
      at least six of the eight settings.
 
-Outcome: (to be filled in after the run)
+Outcome (2026-12-04, code/v3/margin_table.py; 120 units per plant): two held, two failed.
+ M1 held to rounding. Worst nominal recovery 95.7% (Reacher, equal to the labeler alone's and the backup filter's
+    95.7%), retention 100% in every setting. Strictly, 95.7 < 96.
+ M2 held. Worst retention under noise 99.1% (backup filter 23.0%); worst recovery under noise 95.9% (76%).
+ M3 failed. Worst recovery under mismatch 2.3% (backup filter 2.4%), both in the pendulum. Worst retention under
+    mismatch rose from 17% to 42% (Reacher, 3 episodes).
+ M4 failed. It is farther from the demonstrator than the backup filter in 3 of 8 settings (quadrotor 5, 10, 30
+    episodes) and closer in the other five (Reacher 1.7 vs 2.3 cm with 3 episodes).
+So the backup filter's failure under noise came from the missing margin, while its failure under mismatch did not.

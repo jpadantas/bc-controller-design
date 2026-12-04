@@ -17,7 +17,7 @@ SETTINGS = [("quad3d", 3), ("quad3d", 5), ("quad3d", 10), ("quad3d", 30), ("reac
 OLD = [("quad3d", 3), ("quad3d", 10), ("reacher", 3), ("reacher", 10), ("pendulum", 30)]
 SEEDS = range(15)
 ROWS = [("Switch", "Error switch"), ("Simplex", "Simplex"), ("Switch-support", "Support switch"),
-        ("Filter", "Look-ahead switch"), ("Backup", "Backup filter"), ("Blend-box", "Box blend"),
+        ("Filter", "Look-ahead switch"), ("Backup", "Backup filter"), ("Backup-margin", "Backup filter, margin"), ("Blend-box", "Box blend"),
         ("DAgger-L", "DAgger-L"), ("Residual-box", "Residual blend"), ("Labeler", "Labeler alone")]
 BS = "\\"
 
@@ -28,6 +28,7 @@ def rows():
         if cond == "nominal":
             files = [os.path.join(ROOT, "outputs", "v3", d, f"eps{e}", f"seed{s}.csv") for d, e in SETTINGS
                      for s in SEEDS]
+            files += glob.glob(os.path.join(ROOT, "outputs", "v3", "only_Backup-margin", "*", "eps*", "seed*.csv"))
         else:
             files = glob.glob(os.path.join(ROOT, "outputs", "v3", f"noise_{cond}", "only_*", "*", "eps*", "seed*.csv"))
         for f in files:

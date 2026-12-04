@@ -57,18 +57,27 @@ def synth_job(args):
     d, kw, O, A, Ach, opid = SS.data(task, held)
     n = int(AUG * len(O))
     rng = np.random.default_rng(S.mseed("combo-synth", task, held, seed))
-    if task == "lift":
-        Sy = S.synthetic_states(L.make_env(kw), n, rng)
-    elif task == "can":
-        import can_common as C
-        import can_study as CS
-        env = C.make_env(kw)
-        Sy = np.array([CS.start(env, rng, 0.5, True)[0] for _ in range(n)], dtype=np.float32)
-    else:
-        import square_common as Q
-        import square_study as SQ
-        env = Q.make_env(kw)
-        Sy = np.array([SQ.start(env, rng, 0.5, True)[0] for _ in range(n)], dtype=np.float32)
+    import gc
+    parts, CH = [], 1000   # a fresh environment every CH states: robosuite resets leak memory
+    for b in range(0, n, CH):
+        m = min(CH, n - b)
+        if task == "lift":
+            env = L.make_env(kw)
+            parts.append(S.synthetic_states(env, m, rng))
+        elif task == "can":
+            import can_common as C
+            import can_study as CS
+            env = C.make_env(kw)
+            parts.append(np.array([CS.start(env, rng, 0.5, True)[0] for _ in range(m)], dtype=np.float32))
+        else:
+            import square_common as Q
+            import square_study as SQ
+            env = Q.make_env(kw)
+            parts.append(np.array([SQ.start(env, rng, 0.5, True)[0] for _ in range(m)], dtype=np.float32))
+        env.close() if hasattr(env, "close") else None
+        del env
+        gc.collect()
+    Sy = np.concatenate(parts)
     lab = labeler(task)
     os.makedirs(NETS, exist_ok=True)
     tmp = path + f".{os.getpid()}.npz"
@@ -213,7 +222,7 @@ def main():
     if a.smoke:
         units = units[:1]
     if a.synth:
-        with ProcessPoolExecutor(a.workers) as ex:
+        with ProcessPoolExecutor(a.workers, max_tasks_per_child=1) as ex:   # fresh process per unit: robosuite resets leak memory
             list(ex.map(synth_job, units))
     if a.train:
         jobs = [u + (k,) for u in units for k in ("Blend", "Residual") if k in METHODS[u[0]]]
@@ -222,7 +231,7 @@ def main():
             train_job(j)
     if a.eval:
         jobs = [u + (m,) for u in units for m in METHODS[u[0]]]
-        with ProcessPoolExecutor(a.workers) as ex:
+        with ProcessPoolExecutor(a.workers, max_tasks_per_child=1) as ex:   # fresh process per unit: robosuite resets leak memory
             for p in ex.map(eval_job, jobs):
                 print("done", p, flush=True)
         os.makedirs(OUT, exist_ok=True)
