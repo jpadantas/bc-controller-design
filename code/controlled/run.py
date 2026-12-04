@@ -276,6 +276,16 @@ class BackupFilter(Predictive):
         return out
 
 
+class BackupMargin(BackupFilter):
+    """The backup filter with a robustness margin (added 2026-12-03, prediction_margin_2026-12-03.md): the one-step
+    prediction and the labeler's backup trajectory must stay inside the nominal set shrunk to (1 - MARGIN) of its
+    radius, a constraint tightening in the spirit of robust backup-CBF filters. Everything else as BackupFilter."""
+    MARGIN = 0.25
+
+    def __init__(self, D, bc, r_in, horizon_s=1.0):
+        super().__init__(D, bc, (1.0 - self.MARGIN) * r_in, horizon_s)
+
+
 def support_switch(D, bc, O, X, r_in, q=95.0):
     """Switch with a monitor on the demonstrations' support in the full observation: the labeler
     acts when the task error is >= r_in OR the observation is farther from every demonstration
@@ -417,6 +427,7 @@ def run_seed(args):
     pols["Simplex"] = make_simplex(D, bc, r0)
     pols["Filter"] = Predictive(D, bc, r0)
     pols["Backup"] = BackupFilter(D, bc, r0)
+    pols["Backup-margin"] = BackupMargin(D, bc, r0)
 
     def switch_dart(o):
         out = dart(o)

@@ -206,6 +206,7 @@ def main():
     ap.add_argument("--train", action="store_true")
     ap.add_argument("--eval", action="store_true")
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--part", default="0/1", help="k/n: train only every n-th job from k (parallel GPU processes)")
     a = ap.parse_args()
     seeds = [int(s) for s in a.seeds.split(",")]
     units = [(t, op, s) for t in a.tasks.split(",") for s in seeds for op in L.OPERATORS]
@@ -216,7 +217,8 @@ def main():
             list(ex.map(synth_job, units))
     if a.train:
         jobs = [u + (k,) for u in units for k in ("Blend", "Residual") if k in METHODS[u[0]]]
-        for j in jobs:   # one process: the GPU is shared
+        k, n = (int(v) for v in a.part.split("/"))
+        for j in jobs[k::n]:
             train_job(j)
     if a.eval:
         jobs = [u + (m,) for u in units for m in METHODS[u[0]]]

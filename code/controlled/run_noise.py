@@ -22,7 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import run as R  # noqa: E402
 
 SETTINGS = [("quad3d", 3), ("quad3d", 10), ("reacher", 3), ("reacher", 10), ("pendulum", 30)]
-METHODS = "BC,Switch,Switch-support,Simplex,Filter,Backup,Residual-box,Blend-box,DAgger-L"
+METHODS = os.environ.get("NOISE_METHODS", "BC,Switch,Switch-support,Simplex,Filter,Backup,Residual-box,Blend-box,DAgger-L")
 SEEDS = range(10)
 GAIN, SENSOR = 0.8, 0.02
 
