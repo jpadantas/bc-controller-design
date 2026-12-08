@@ -19,9 +19,9 @@ TASKS = ["lift", "can", "square"]
 def load():
     """Registered run (strong) and the revised diffusion recipe (strong_v2, class renamed DiffusionR)."""
     out = []
-    for run in ("strong", "strong_v2", "strong_rnn"):
+    for run in ("strong", "strong_v2", "strong_rnn", "strong_combo"):
         d = pd.concat(pd.read_csv(p) for p in glob.glob(os.path.join(ROOT, "outputs", "robo", run + "_parts", "*.csv")))
-        if run == "strong_v2":
+        if run in ("strong_v2", "strong_combo"):
             d["cls"] = "DiffusionR"
         out.append(d)
     return pd.concat(out)
@@ -115,13 +115,30 @@ def score(op):
     print("R3", g, "holds" if all(x < 30 for x in g.values()) else "fails")
     n = int((v("lift", "RNN/Support", "path") < v("lift", "Labeler", "path")).sum())
     print(f"R4 {n}/6", "holds" if n >= 5 else "fails")
+    print("--- every combination around the revised diffusion policy (prediction_strong_combo_2026-12-03.md)")
+    g = {t: (round(100 * v(t, "DiffusionR/Switch", "rec").mean(), 1), round(100 * v(t, "DiffusionR/Support", "rec").mean(), 1))
+         for t in TASKS}
+    print("B1", g, "holds" if all(a <= b + 5 for a, b in g.values()) else "fails")
+    g = {t: (round(100 * v(t, "DiffusionR/Residual", "rec").mean(), 1), round(100 * v(t, "Labeler", "rec").mean(), 1))
+         for t in ["can", "square"]}
+    print("B2", g, "holds" if all(a <= b - 20 for a, b in g.values()) else "fails")
+    mlp_box = {"lift": 8, "can": 12}
+    g = {t: (round(100 * v(t, "DiffusionR/Blend", "rec").mean(), 1), round(100 * v(t, "DiffusionR/Support", "rec").mean(), 1))
+         for t in ["lift", "can"]}
+    print("B3", g, "holds" if all(mlp_box[t] < a < b for t, (a, b) in g.items()) else "fails")
+    have = set(op.droplevel("held_out").index)
+    g = {(t, k): round(100 * (v(t, "DiffusionR/Support", "path").mean() - v(t, f"DiffusionR/{k}", "path").mean()), 2)
+         for t in TASKS for k in ("Blend", "Residual") if (t, f"DiffusionR/{k}") in have}
+    print("B4 (support - blend, cm)", g, "holds" if all(x <= 0.5 for x in g.values()) else "fails")
 
 
 ROWS = [("BC", "MLP (ensemble and Square runs)"), ("GMM/alone", "GMM"), ("GMM/Support", "\\quad + support switch"),
         ("GMM/Uncertainty", "\\quad + uncertainty switch"), ("Diffusion/alone", "Diffusion"),
         ("Diffusion/Support", "\\quad + support switch"), ("Diffusion/Uncertainty", "\\quad + uncertainty switch"),
         ("DiffusionR/alone", "Diffusion, revised"), ("DiffusionR/Support", "\\quad + support switch"),
-        ("DiffusionR/Uncertainty", "\\quad + uncertainty switch"), ("RNN/alone", "BC-RNN"),
+        ("DiffusionR/Uncertainty", "\\quad + uncertainty switch"),
+        ("DiffusionR/Switch", "\\quad + error switch$^{\\ddagger}$"), ("DiffusionR/Blend", "\\quad + box blend$^{\\ddagger}$"),
+        ("DiffusionR/Residual", "\\quad + residual blend$^{\\ddagger}$"), ("RNN/alone", "BC-RNN"),
         ("RNN/Support", "\\quad + support switch"), ("RNN/Uncertainty", "\\quad + uncertainty switch"),
         ("Ensemble", "MLP + ensemble switch"),
         ("Labeler", "Labeler alone")]
@@ -138,6 +155,9 @@ def main():
     for p, name in ROWS:
         cells = []
         for t in TASKS:
+            if (t, p) not in mean.index:
+                cells += ["--"] * 3
+                continue
             r = mean.loc[(t, p)]
             cells += [f"{100 * r.succ:.0f}", f"{100 * r.rec:.0f}", f"{100 * r.path:.1f}"]
         lines.append(f"{name} & " + " & ".join(cells) + " " + BS + BS)

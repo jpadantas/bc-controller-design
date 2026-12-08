@@ -23,4 +23,17 @@ Predictions (means over the six held-out operators, each the mean over seeds 0-2
  B4. On no task is a learned blend more than 0.5 cm closer to the held-out operator's timed path (Path, all rollouts
      from the operator's starts) than the support switch around the diffusion policy.
 
-Outcome: (to be filled in after the run)
+Outcome (2026-12-07, code/robo/strong_table.py on seeds 0-2): B1 and B4 held, B2 and B3 failed in part.
+Evaluation bug, fixed before scoring: the first evaluation of the residual blend added only the first component of the
+labeler's action (the labelers return a 7-vector for a single observation, and the wrapper indexed it again), so every
+residual rollout failed. The trained networks were unaffected. The wrapper was fixed (strong_combo.Residual) and the
+54 residual units were rerun with the same networks, seeds and starts. The buggy results are kept in
+outputs/robo/strong_combo_parts_buggy_residual.
+ B1 held. Error switch vs support switch recovery: Lift 78 vs 89, Can 53 vs 61, Square 6 vs 30.
+ B2 failed in part. Residual blend recovery: Can 77 (labeler 92, only 15 points fewer), Square 38 (87).
+ B3 failed in part. Box blend recovery: Lift 60 (MLP box blend 8, support switch 89), held. Can 66, above the support
+    switch's 61 (4 of 6 operators), failed.
+ B4 held. Path, support switch minus blend: Lift -0.2 (box) and -0.7 (residual) cm, Can -0.6 and -0.4, Square -4.6.
+So around a strong cloned policy the learned blends recover more than around the MLP and, on Can, more than the support
+switch (residual blend 77%), at the support switch's distance from the operator, but still below the labeler alone and
+the MLP ensemble switch (87%), and with lower nominal success (residual blend 86% on Lift, 53% on Square).

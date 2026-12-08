@@ -124,7 +124,7 @@ class Residual:
         self.pol.reset()
 
     def __call__(self, x):
-        return self.lab(x)[0] + self.pol(x)
+        return np.atleast_2d(self.lab(x))[0] + np.asarray(self.pol(x)).ravel()
 
 
 def eval_job(args):
